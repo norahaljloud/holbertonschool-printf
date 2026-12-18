@@ -11,10 +11,16 @@ static int print_unsigned_num(unsigned int n)
 	int count = 0;
 
 	if (n / 10)
-		count += print_unsigned_num(n / 10);
+	{
+		count = print_unsigned_num(n / 10);
+		if (count < 0)
+			return (-1);
+	}
 
-	count += _putchar((n % 10) + '0');
-	return (count);
+	if (_putchar((n % 10) + '0') != 1)
+		return (-1);
+
+	return (count + 1);
 }
 
 /**
@@ -23,15 +29,17 @@ static int print_unsigned_num(unsigned int n)
  *
  * Return: Number of characters printed
  */
-int print_int(va_list args)
+int print_int(va_list *args)
 {
-	int n = va_arg(args, int);
+	int n = va_arg(*args, int);
 	unsigned int num;
-	int count = 0;
+	int count = 0, digits;
 
 	if (n < 0)
 	{
-		count += _putchar('-');
+		if (_putchar('-') != 1)
+			return (-1);
+		count++;
 		num = (unsigned int)(-(n + 1)) + 1;
 	}
 	else
@@ -39,6 +47,8 @@ int print_int(va_list args)
 		num = (unsigned int)n;
 	}
 
-	count += print_unsigned_num(num);
-	return (count);
+	digits = print_unsigned_num(num);
+	if (digits < 0)
+		return (-1);
+	return (count + digits);
 }

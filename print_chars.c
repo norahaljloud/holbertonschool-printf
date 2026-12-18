@@ -17,9 +17,9 @@ int _putchar(char c)
  *
  * Return: 1 (number of characters printed)
  */
-int print_char(va_list args)
+int print_char(va_list *args)
 {
-	char c = va_arg(args, int);
+	char c = va_arg(*args, int);
 
 	return (_putchar(c));
 }
@@ -30,9 +30,9 @@ int print_char(va_list args)
  *
  * Return: Number of characters printed
  */
-int print_string(va_list args)
+int print_string(va_list *args)
 {
-	char *str = va_arg(args, char *);
+	char *str = va_arg(*args, char *);
 	int i = 0;
 
 	if (str == NULL)
@@ -40,7 +40,8 @@ int print_string(va_list args)
 
 	while (str[i] != '\0')
 	{
-		_putchar(str[i]);
+		if (_putchar(str[i]) != 1)
+			return (-1);
 		i++;
 	}
 	return (i);
@@ -52,7 +53,7 @@ int print_string(va_list args)
  *
  * Return: 1
  */
-int print_percent(va_list args)
+int print_percent(va_list *args)
 {
 	(void)args;
 	return (_putchar('%'));

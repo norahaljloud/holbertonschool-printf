@@ -6,7 +6,7 @@
  *
  * Return: Pointer to matching handler function, or NULL if not found
  */
-static int (*get_spec_func(char s))(va_list)
+static int (*get_spec_func(char s))(va_list *)
 {
 	spec_t specs[] = {
 		{'c', print_char},
@@ -36,8 +36,8 @@ static int (*get_spec_func(char s))(va_list)
 int _printf(const char *format, ...)
 {
 	va_list args;
-	int i = 0, count = 0;
-	int (*func)(va_list);
+	int i = 0, count = 0, result;
+	int (*func)(va_list *);
 
 	if (format == NULL)
 		return (-1);
@@ -49,22 +49,30 @@ int _printf(const char *format, ...)
 		{
 			i++;
 			if (format[i] == '\0')
-			{
-				va_end(args);
-				return (-1);
-			}
+				goto error;
 			func = get_spec_func(format[i]);
 			if (func != NULL)
-				count += func(args);
+				result = func(&args);
 			else
-				count += _putchar('%') + _putchar(format[i]);
+			{
+				result = _putchar('%');
+				if (result != 1)
+					goto error;
+				count++;
+				result = _putchar(format[i]);
+			}
 		}
 		else
-		{
-			count += _putchar(format[i]);
-		}
+			result = _putchar(format[i]);
+		if (result < 0)
+			goto error;
+		count += result;
 		i++;
 	}
 	va_end(args);
 	return (count);
+
+error:
+	va_end(args);
+	return (-1);
 }
